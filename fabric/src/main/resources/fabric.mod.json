@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "yappinheads",
+  "version": "${version}",
+  "name": "Yappin' Heads",
+  "description": "A Simple Voice Chat addon that adds a mouth on your face when you yap.",
+  "authors": [
+    "Strikey"
+  ],
+  "license": "GPL-3.0-only",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.strikey.yappinheads.fabric.YappinHeadsFabric"
+    ],
+    "client": [
+      "com.strikey.yappinheads.fabric.client.YappinHeadsFabricClient"
+    ],
+    "voicechat": [
+      "com.strikey.yappinheads.voice.YapVoicePlugin"
+    ]
+  },
+  "mixins": [
+    "yappinheads.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "architectury": ">=13.0.11",
+    "fabric-api": "*",
+    "voicechat": "*"
+  }
+}

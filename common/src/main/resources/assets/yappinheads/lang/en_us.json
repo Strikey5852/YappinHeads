@@ -1,0 +1,15 @@
+{
+  "key.categories.yappinheads": "Yappin' Heads",
+  "key.yappinheads.open_menu": "Open mouth menu",
+  "yappinheads.menu.title": "Yappin' Heads",
+  "yappinheads.menu.mouth_position": "Mouth position: %s",
+  "yappinheads.menu.mouth_position.default": "Default",
+  "yappinheads.menu.mouth_position.higher": "%s px higher",
+  "yappinheads.menu.mouth_position.lower": "%s px lower",
+  "yappinheads.menu.stretch": "Max stretch: %s px",
+  "yappinheads.menu.open_folder": "Open folder",
+  "yappinheads.menu.reload": "Reload",
+  "yappinheads.menu.empty": "No mouths found. Use Open folder to add PNGs to textures, then Reload.",
+  "yappinheads.menu.skipped": "%s file(s) couldn't be loaded, see the log",
+  "yappinheads.menu.enabled": "Mouths"
+}
