@@ -1,5 +1,5 @@
 {
   "fixed_top_rows": 1,
   "fixed_bottom_rows": 1,
-  "shift_right": 0
+  "offset": 0
 }

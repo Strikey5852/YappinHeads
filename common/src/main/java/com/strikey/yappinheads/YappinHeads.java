@@ -4,7 +4,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.strikey.yappinheads.client.MouthMenuScreen;
 import com.strikey.yappinheads.client.MouthRegistry;
 import com.strikey.yappinheads.client.MouthTracker;
+import com.strikey.yappinheads.client.RemoteMouths;
 import com.strikey.yappinheads.client.YapConfig;
+import com.strikey.yappinheads.net.MouthServer;
 import dev.architectury.event.events.client.ClientPlayerEvent;
 import dev.architectury.event.events.client.ClientTickEvent;
 import dev.architectury.registry.ReloadListenerRegistry;
@@ -21,6 +23,7 @@ public final class YappinHeads {
     private static KeyMapping openMenuKey;
 
     public static void init() {
+        MouthServer.init();
     }
 
     public static void initClient() {
@@ -28,6 +31,7 @@ public final class YappinHeads {
                 (ResourceManagerReloadListener) manager -> {
                     YapConfig.load();
                     MouthRegistry.reload();
+                    RemoteMouths.sendMine();
                 },
                 ResourceLocation.fromNamespaceAndPath(MOD_ID, "mouths"));
 
@@ -41,6 +45,11 @@ public final class YappinHeads {
                 if (mc.screen == null) mc.setScreen(new MouthMenuScreen(null));
             }
         });
-        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> MouthTracker.clear());
+        RemoteMouths.init();
+        ClientPlayerEvent.CLIENT_PLAYER_JOIN.register(player -> RemoteMouths.sendMine());
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> {
+            MouthTracker.clear();
+            RemoteMouths.clear();
+        });
     }
 }

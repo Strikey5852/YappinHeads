@@ -2,7 +2,6 @@ package com.strikey.yappinheads.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -26,18 +25,17 @@ public class MouthLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Ab
     public void render(PoseStack poseStack, MultiBufferSource buffers, int packedLight, AbstractClientPlayer player,
                        float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks,
                        float netHeadYaw, float headPitch) {
-        YapConfig cfg = YapConfig.get();
-        if (!cfg.enabled || player.isInvisible()) return;
+        if (!YapConfig.get().enabled || player.isInvisible()) return;
 
-        boolean self = player == Minecraft.getInstance().player;
-        MouthStyle style = MouthRegistry.resolve(self ? cfg.myMouth : null, player.getUUID());
-        if (style == null) return;
+        RemoteMouths.Shown shown = RemoteMouths.shown(player.getUUID());
+        if (shown == null) return;
+        MouthStyle style = shown.style();
 
         float level = MouthTracker.getLevel(player.getUUID());
         if (level < SHOW_THRESHOLD) return;
 
-        int h = 1 + Math.round(level * (cfg.maxStretch - 1));
-        float top = -8 + MOUTH_ROW + (self ? cfg.mouthPosition : 0);
+        int h = 1 + Math.round(level * (shown.stretch() - 1));
+        float top = -8 + MOUTH_ROW + shown.position();
         float x0 = style.x0();
         float x1 = x0 + style.width();
 

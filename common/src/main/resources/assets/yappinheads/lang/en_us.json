@@ -11,5 +11,18 @@
   "yappinheads.menu.reload": "Reload",
   "yappinheads.menu.empty": "No mouths found. Use Open folder to add PNGs to textures, then Reload.",
   "yappinheads.menu.skipped": "%s file(s) couldn't be loaded, see the log",
-  "yappinheads.menu.enabled": "Mouths"
+  "yappinheads.menu.enabled": "Mouths",
+  "yappinheads.menu.tab.mine": "My mouth",
+  "yappinheads.menu.tab.players": "Players",
+  "yappinheads.menu.player_mouth": "Mouth",
+  "yappinheads.menu.player_mouth.theirs": "Theirs",
+  "yappinheads.menu.player_mouth.random": "Random",
+  "yappinheads.menu.player_mouth.none": "None",
+  "yappinheads.menu.player_label": "%s (%s)",
+  "yappinheads.menu.save": "Save mouth",
+  "yappinheads.menu.save.done": "Saved as %s",
+  "yappinheads.menu.save.exists": "You already have this as %s",
+  "yappinheads.menu.save.failed": "Couldn't save, check log for details.",
+  "yappinheads.menu.no_players": "No other players online",
+  "yappinheads.menu.no_sync": "This server doesn't sync mouths"
 }

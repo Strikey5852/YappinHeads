@@ -3,8 +3,10 @@ package com.strikey.yappinheads.client;
 import com.google.gson.FieldNamingPolicy;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.annotations.SerializedName;
 import com.mojang.logging.LogUtils;
 import com.strikey.yappinheads.YappinHeads;
+import com.strikey.yappinheads.net.MouthData;
 import dev.architectury.platform.Platform;
 import net.minecraft.util.Mth;
 import org.slf4j.Logger;
@@ -15,6 +17,9 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 public final class YapConfig {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -22,12 +27,14 @@ public final class YapConfig {
             .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
             .setPrettyPrinting()
             .create();
+    public static final int DEFAULT_STRETCH = 4;
     private static YapConfig instance = new YapConfig();
 
     public boolean enabled = true;
     public String myMouth = "void";
     public int mouthPosition = 0;
-    public int maxStretch = 4;
+    public int maxStretch = DEFAULT_STRETCH;
+    public Map<UUID, PlayerMouth> playerMouths = new HashMap<>();
 
     public static YapConfig get() {
         return instance;
@@ -65,7 +72,15 @@ public final class YapConfig {
 
     private void clamp() {
         if (myMouth == null) myMouth = "void";
-        mouthPosition = Mth.clamp(mouthPosition, -6, 1);
-        maxStretch = Mth.clamp(maxStretch, 1, 12);
+        mouthPosition = Mth.clamp(mouthPosition, MouthData.MIN_POSITION, MouthData.MAX_POSITION);
+        maxStretch = Mth.clamp(maxStretch, 1, MouthData.MAX_STRETCH);
+        if (playerMouths == null) playerMouths = new HashMap<>();
+        playerMouths.values().removeIf(m -> m == null || m == PlayerMouth.THEIRS);
+    }
+
+    public enum PlayerMouth {
+        @SerializedName("theirs") THEIRS,
+        @SerializedName("random") RANDOM,
+        @SerializedName("none") NONE
     }
 }
