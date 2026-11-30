@@ -17,7 +17,7 @@ A [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) addon that 
 - A mouth on your skin's face that stretches with how loud you're talking.
 - Pick your mouth, its position and how far it stretches in the menu (**Y** by default).
 - Add your own mouths by dropping PNGs into `config/yappinheads/mouths/textures/`.
-- With the mod on the server, players see each other's mouths and can save ones they like. Per player, you can show their mouth, a random one of yours, or none.
+- With the mod on the server, players see each other's mouths and can save ones they like. Per player, you can show their mouth, a random built-in one, or none.
 
 ## Config
 

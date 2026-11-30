@@ -48,6 +48,7 @@ public final class MouthRegistry {
     private static final Map<String, byte[]> PNGS = new HashMap<>();
     private static final List<ResourceLocation> REGISTERED = new ArrayList<>();
     private static List<MouthStyle> ordered = List.of();
+    private static List<MouthStyle> builtIn = List.of();
     private static int skipped;
 
     public static Path folder() {
@@ -68,8 +69,9 @@ public final class MouthRegistry {
 
     public static MouthStyle resolve(String id, UUID player) {
         MouthStyle s = id == null ? null : STYLES.get(id);
-        if (s != null || ordered.isEmpty()) return s;
-        return ordered.get(Math.floorMod(player.hashCode(), ordered.size()));
+        List<MouthStyle> pool = id == null ? builtIn : ordered;
+        if (s != null || pool.isEmpty()) return s;
+        return pool.get(Math.floorMod(player.hashCode(), pool.size()));
     }
 
     private static String sanitize(String name) {
@@ -83,6 +85,7 @@ public final class MouthRegistry {
         STYLES.clear();
         PNGS.clear();
         ordered = List.of();
+        builtIn = List.of();
         skipped = 0;
 
         Path dir = folder();
@@ -118,6 +121,7 @@ public final class MouthRegistry {
             }
         }
         ordered = List.copyOf(STYLES.values());
+        builtIn = Arrays.stream(DEFAULTS).filter(STYLES::containsKey).map(STYLES::get).toList();
         LOGGER.info("[Yappin' Heads] Loaded {} mouth(s) from {} ({} skipped)", STYLES.size(), textureDir, skipped);
     }
 
