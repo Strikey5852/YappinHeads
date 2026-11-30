@@ -36,7 +36,7 @@ public class MouthLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Ab
 
         int h = 1 + Math.round(level * (shown.stretch() - 1));
         float top = -8 + MOUTH_ROW + shown.position();
-        float x0 = style.x0();
+        float x0 = style.x0(shown.offset());
         float x1 = x0 + style.width();
 
         poseStack.pushPose();

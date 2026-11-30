@@ -12,6 +12,7 @@ import dev.architectury.event.events.client.ClientTickEvent;
 import dev.architectury.registry.ReloadListenerRegistry;
 import dev.architectury.registry.client.keymappings.KeyMappingRegistry;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
@@ -29,8 +30,10 @@ public final class YappinHeads {
     public static void initClient() {
         ReloadListenerRegistry.register(PackType.CLIENT_RESOURCES,
                 (ResourceManagerReloadListener) manager -> {
-                    YapConfig.load();
+                    MouthMenuScreen menu = Minecraft.getInstance().screen instanceof MouthMenuScreen s ? s : null;
+                    if (menu == null) YapConfig.load();
                     MouthRegistry.reload();
+                    if (menu != null) menu.onReload();
                     RemoteMouths.sendMine();
                 },
                 ResourceLocation.fromNamespaceAndPath(MOD_ID, "mouths"));

@@ -33,6 +33,7 @@ public final class YapConfig {
     public boolean enabled = true;
     public String myMouth = "void";
     public int mouthPosition = 0;
+    public float mouthOffset = 0f;
     public int maxStretch = DEFAULT_STRETCH;
     public Map<UUID, PlayerMouth> playerMouths = new HashMap<>();
 
@@ -73,6 +74,7 @@ public final class YapConfig {
     private void clamp() {
         if (myMouth == null) myMouth = "void";
         mouthPosition = Mth.clamp(mouthPosition, MouthData.MIN_POSITION, MouthData.MAX_POSITION);
+        mouthOffset = Mth.clamp(Math.round(mouthOffset * 2f) / 2f, -MouthData.MAX_OFFSET, MouthData.MAX_OFFSET);
         maxStretch = Mth.clamp(maxStretch, 1, MouthData.MAX_STRETCH);
         if (playerMouths == null) playerMouths = new HashMap<>();
         playerMouths.values().removeIf(m -> m == null || m == PlayerMouth.THEIRS);

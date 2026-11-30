@@ -32,7 +32,6 @@ public class MouthMenuScreen extends Screen {
     private static final int COL_W = 150;
     private static final int GAP = 4;
     private static final int ROW_H = 24;
-    private static final int OPTION_ROWS = 2;
     private static final int TOP = 30;
     private static final long LOOP_MS = 1200;
     private static final long STATUS_MS = 3000;
@@ -47,6 +46,7 @@ public class MouthMenuScreen extends Screen {
     private @Nullable UUID selected;
     private @Nullable CycleButton<PlayerMouth> modeButton;
     private @Nullable Button saveButton;
+    private @Nullable IntSlider offsetSlider;
     private @Nullable Component status;
     private long statusUntil;
 
@@ -61,10 +61,12 @@ public class MouthMenuScreen extends Screen {
         int cx = width / 2;
         left = cx - COL_W - GAP / 2;
         int right = cx + GAP / 2;
-        int optionsTop = height - OPTION_ROWS * ROW_H - 4;
+        int rows = playersTab ? 2 : 3;
+        int optionsTop = height - rows * ROW_H - 4;
         areaBottom = optionsTop - 8;
         modeButton = null;
         saveButton = null;
+        offsetSlider = null;
 
         Button mine = addRenderableWidget(Button.builder(Component.translatable("yappinheads.menu.tab.mine"),
                 b -> switchTab(false)).bounds(left, 4, COL_W, 20).build());
@@ -79,7 +81,7 @@ public class MouthMenuScreen extends Screen {
             initMine(cfg, right, optionsTop);
         }
 
-        int y = optionsTop + ROW_H;
+        int y = optionsTop + (rows - 1) * ROW_H;
         addRenderableWidget(CycleButton.onOffBuilder(cfg.enabled)
                 .create(left, y, COL_W, 20, Component.translatable("yappinheads.menu.enabled"),
                         (b, v) -> cfg.enabled = v));
@@ -88,24 +90,37 @@ public class MouthMenuScreen extends Screen {
     }
 
     private void initMine(YapConfig cfg, int right, int optionsTop) {
-        MouthList list = new MouthList(minecraft, COL_W, areaBottom - TOP - ROW_H, TOP);
+        MouthList list = new MouthList(minecraft, COL_W, areaBottom - TOP, TOP);
         list.setX(right);
         addRenderableWidget(list);
         setInitialFocus(list);
 
         int bw = (COL_W - GAP) / 2;
         addRenderableWidget(Button.builder(Component.translatable("yappinheads.menu.open_folder"),
-                b -> Util.getPlatform().openPath(MouthRegistry.folder())).bounds(right, areaBottom - 18, bw, 20).build());
+                b -> Util.getPlatform().openPath(MouthRegistry.folder())).bounds(right, optionsTop, bw, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("yappinheads.menu.reload"), b -> {
             MouthRegistry.reload();
             rebuildWidgets();
-        }).bounds(right + bw + GAP, areaBottom - 18, bw, 20).build());
+        }).bounds(right + bw + GAP, optionsTop, bw, 20).build());
 
         addRenderableWidget(new IntSlider(left, optionsTop, COL_W, 20, MouthData.MIN_POSITION, MouthData.MAX_POSITION,
                 cfg.mouthPosition, MouthMenuScreen::positionLabel, v -> cfg.mouthPosition = v));
-        addRenderableWidget(new IntSlider(right, optionsTop, COL_W, 20, 1, MouthData.MAX_STRETCH, cfg.maxStretch,
+        int max = Math.round(MouthData.MAX_OFFSET * 2);
+        offsetSlider = addRenderableWidget(new IntSlider(left, optionsTop + ROW_H, COL_W, 20, -max, max, Math.round(cfg.mouthOffset * 2),
+                MouthMenuScreen::offsetLabel, v -> cfg.mouthOffset = v / 2f));
+        refreshOffsetSlider();
+        addRenderableWidget(new IntSlider(right, optionsTop + ROW_H, COL_W, 20, 1, MouthData.MAX_STRETCH, cfg.maxStretch,
                 v -> Component.translatable("yappinheads.menu.stretch", v),
                 v -> cfg.maxStretch = v));
+    }
+
+    private void refreshOffsetSlider() {
+        if (offsetSlider == null) return;
+        YapConfig cfg = YapConfig.get();
+        MouthStyle style = MouthRegistry.resolve(cfg.myMouth, RemoteMouths.ownId());
+        float limit = style == null ? MouthData.MAX_OFFSET : style.clampOffset(MouthData.MAX_OFFSET);
+        int max = Math.round(limit * 2);
+        offsetSlider.setRange(-max, max, Math.round(cfg.mouthOffset * 2));
     }
 
     private void initPlayers(YapConfig cfg, int right, int optionsTop) {
@@ -133,6 +148,10 @@ public class MouthMenuScreen extends Screen {
         refreshPlayerButtons();
     }
 
+    public void onReload() {
+        rebuildWidgets();
+    }
+
     private void switchTab(boolean players) {
         playersTab = players;
         rebuildWidgets();
@@ -151,6 +170,14 @@ public class MouthMenuScreen extends Screen {
         if (playersTab && saveButton != null) {
             saveButton.active = selected != null && RemoteMouths.data(selected) != null;
         }
+    }
+
+    private static Component offsetLabel(int halves) {
+        String px = halves % 2 == 0 ? String.valueOf(Math.abs(halves) / 2) : String.valueOf(Math.abs(halves) / 2f);
+        Component value = halves == 0 ? Component.translatable("yappinheads.menu.mouth_offset.default")
+                : halves < 0 ? Component.translatable("yappinheads.menu.mouth_offset.left", px)
+                : Component.translatable("yappinheads.menu.mouth_offset.right", px);
+        return Component.translatable("yappinheads.menu.mouth_offset", value);
     }
 
     private static Component positionLabel(int v) {
@@ -175,7 +202,7 @@ public class MouthMenuScreen extends Screen {
         YapConfig cfg = YapConfig.get();
         MouthStyle style = MouthRegistry.resolve(cfg.myMouth, RemoteMouths.ownId());
         Component label = style == null ? null : Component.literal(style.id());
-        int labelY = drawFigure(gfx, skin(), style, cfg.mouthPosition, cfg.maxStretch);
+        int labelY = drawFigure(gfx, skin(), style, cfg.mouthOffset, cfg.mouthPosition, cfg.maxStretch);
         if (label == null) {
             gfx.drawWordWrap(font, Component.translatable("yappinheads.menu.empty"), left + 4, labelY, COL_W - 8, 0xFFAAAA);
         } else {
@@ -195,7 +222,8 @@ public class MouthMenuScreen extends Screen {
             RemoteMouths.Shown shown = RemoteMouths.shown(selected);
             MouthStyle style = shown == null ? null : shown.style();
             int labelY = drawFigure(gfx, info.getSkin(), style,
-                    shown == null ? 0 : shown.position(), shown == null ? 1 : shown.stretch());
+                    shown == null ? 0f : shown.offset(), shown == null ? 0 : shown.position(),
+                    shown == null ? 1 : shown.stretch());
             Component mouth = style == null ? Component.translatable("yappinheads.menu.player_mouth.none")
                     : Component.literal(style.id());
             gfx.drawCenteredString(font, Component.translatable("yappinheads.menu.player_label",
@@ -218,7 +246,7 @@ public class MouthMenuScreen extends Screen {
         }
     }
 
-    private int drawFigure(GuiGraphics gfx, PlayerSkin skin, @Nullable MouthStyle style, int position, int stretch) {
+    private int drawFigure(GuiGraphics gfx, PlayerSkin skin, @Nullable MouthStyle style, float offset, int position, int stretch) {
         int arm = skin.model() == PlayerSkin.Model.SLIM ? 3 : 4;
         int availH = areaBottom - TOP - 8 - 12 - 2 * font.lineHeight;
         int rows = 8 + 12;
@@ -231,7 +259,7 @@ public class MouthMenuScreen extends Screen {
         gfx.pose().scale(scale, scale, 1);
         drawBody(gfx, skin, arm);
         PlayerFaceRenderer.draw(gfx, skin, arm, 0, 8);
-        if (style != null) drawMouth(gfx, style, arm, stretch, position);
+        if (style != null) drawMouth(gfx, style, arm, stretch, offset, position);
         gfx.pose().popPose();
         return y + rows * scale + 4;
     }
@@ -258,13 +286,13 @@ public class MouthMenuScreen extends Screen {
         RenderSystem.disableBlend();
     }
 
-    private static void drawMouth(GuiGraphics gfx, MouthStyle style, int arm, int maxStretch, int yOffset) {
+    private static void drawMouth(GuiGraphics gfx, MouthStyle style, int arm, int maxStretch, float offset, int yOffset) {
         float t = (Util.getMillis() % LOOP_MS) / (float) LOOP_MS;
         float level = 0.5f - 0.5f * Mth.cos(t * Mth.TWO_PI);
         int h = 1 + Math.round(level * (maxStretch - 1));
 
         gfx.pose().pushPose();
-        gfx.pose().translate(arm + 4 + style.x0(), 6 + yOffset, 0);
+        gfx.pose().translate(arm + 4 + style.x0(offset), 6 + yOffset, 0);
         int w = style.width();
         for (MouthSlices.Slice sl : MouthSlices.of(style, h)) {
             gfx.blit(style.texture(), 0, sl.y0(), w, sl.y1() - sl.y0(),
@@ -376,6 +404,7 @@ public class MouthMenuScreen extends Screen {
         public void setSelected(@Nullable Entry entry) {
             super.setSelected(entry);
             if (entry != null) YapConfig.get().myMouth = entry.style.id();
+            refreshOffsetSlider();
         }
 
         private class Entry extends ObjectSelectionList.Entry<Entry> {
@@ -448,7 +477,7 @@ public class MouthMenuScreen extends Screen {
     }
 
     private static final class IntSlider extends AbstractSliderButton {
-        private final int min, max;
+        private int min, max;
         private final IntFunction<Component> label;
         private final IntConsumer setter;
 
@@ -459,6 +488,14 @@ public class MouthMenuScreen extends Screen {
             this.max = max;
             this.label = label;
             this.setter = setter;
+            updateMessage();
+        }
+
+        void setRange(int min, int max, int value) {
+            this.min = min;
+            this.max = max;
+            active = max > min;
+            this.value = active ? (Mth.clamp(value, min, max) - min) / (double) (max - min) : 0.5;
             updateMessage();
         }
 

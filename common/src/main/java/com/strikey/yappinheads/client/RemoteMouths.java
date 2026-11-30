@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class RemoteMouths {
-    public record Shown(MouthStyle style, int position, int stretch) {}
+    public record Shown(MouthStyle style, float offset, int position, int stretch) {}
 
     private record Remote(MouthData data, MouthStyle style) {}
 
@@ -39,7 +39,8 @@ public final class RemoteMouths {
         MouthStyle style = MouthRegistry.resolve(cfg.myMouth, ownId());
         byte[] png = style == null ? null : MouthRegistry.png(style.id());
         if (png == null) return;
-        MouthData data = new MouthData(style.id(), png, style.topCap(), style.bottomCap(), style.xOffset(),
+        String name = style.id().substring(0, Math.min(style.id().length(), MouthData.MAX_NAME));
+        MouthData data = new MouthData(name, png, style.topCap(), style.bottomCap(), cfg.mouthOffset,
                 cfg.mouthPosition, cfg.maxStretch);
         if (data.valid()) NetworkManager.sendToServer(new SetMouthPayload(data));
     }
@@ -61,7 +62,7 @@ public final class RemoteMouths {
         }
         ResourceLocation rl = ResourceLocation.fromNamespaceAndPath(YappinHeads.MOD_ID, "remote/" + payload.player());
         MouthStyle style = MouthRegistry.create(Minecraft.getInstance().getTextureManager(), rl, data.name(), image,
-                data.topRows(), data.bottomRows(), data.shift());
+                data.topRows(), data.bottomRows());
         REMOTE.put(payload.player(), new Remote(data, style));
     }
 
@@ -89,7 +90,7 @@ public final class RemoteMouths {
         YapConfig cfg = YapConfig.get();
         if (player.equals(ownId())) {
             MouthStyle style = MouthRegistry.resolve(cfg.myMouth, player);
-            return style == null ? null : new Shown(style, cfg.mouthPosition, cfg.maxStretch);
+            return style == null ? null : new Shown(style, cfg.mouthOffset, cfg.mouthPosition, cfg.maxStretch);
         }
 
         PlayerMouth mode = cfg.playerMouths.getOrDefault(player, PlayerMouth.THEIRS);
@@ -97,7 +98,7 @@ public final class RemoteMouths {
         Remote r = REMOTE.get(player);
         MouthStyle style = r != null && mode == PlayerMouth.THEIRS ? r.style : MouthRegistry.resolve(null, player);
         if (style == null) return null;
-        return r != null ? new Shown(style, r.data.position(), r.data.stretch())
-                : new Shown(style, 0, YapConfig.DEFAULT_STRETCH);
+        return r != null ? new Shown(style, r.data.offset(), r.data.position(), r.data.stretch())
+                : new Shown(style, 0f, 0, YapConfig.DEFAULT_STRETCH);
     }
 }

@@ -14,7 +14,6 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -146,13 +145,11 @@ public final class MouthRegistry {
         }
 
         int top = h >= 3 ? 1 : 0, bottom = h >= 3 ? 1 : 0;
-        float xOffset = 0f;
-
         if (!Files.isRegularFile(settings)) {
             try (InputStream bundled = YappinHeads.class.getResourceAsStream(
                     "/assets/" + YappinHeads.MOD_ID + "/default_mouths/" + settings.getFileName())) {
                 if (bundled != null) Files.copy(bundled, settings);
-                else writeSettings(settings, top, bottom, 0f);
+                else writeSettings(settings, top, bottom);
             } catch (IOException e) {
                 LOGGER.warn("[Yappin' Heads] Couldn't write {}: {}", settings.getFileName(), e.getMessage());
             }
@@ -162,7 +159,6 @@ public final class MouthRegistry {
                 JsonObject json = JsonParser.parseReader(r).getAsJsonObject();
                 if (json.has("fixed_top_rows")) top = json.get("fixed_top_rows").getAsInt();
                 if (json.has("fixed_bottom_rows")) bottom = json.get("fixed_bottom_rows").getAsInt();
-                if (json.has("offset")) xOffset = json.get("offset").getAsFloat();
             } catch (Exception e) {
                 LOGGER.warn("[Yappin' Heads] Ignoring {}: {}", settings.getFileName(), e.getMessage());
             }
@@ -178,24 +174,19 @@ public final class MouthRegistry {
         ResourceLocation rl = ResourceLocation.fromNamespaceAndPath(YappinHeads.MOD_ID, "mouth/" + id);
         REGISTERED.add(rl);
         PNGS.put(id, bytes);
-        return create(textures, rl, id, image, top, bottom, xOffset);
+        return create(textures, rl, id, image, top, bottom);
     }
 
     static MouthStyle create(TextureManager textures, ResourceLocation rl, String id, NativeImage image,
-                             int top, int bottom, float xOffset) {
-        int w = image.getWidth();
-        // half-pixel steps, kept inside the 8 px face
-        xOffset = Mth.clamp(Math.round(xOffset * 2f) / 2f, -4f + w / 2f, 4f - w / 2f);
+                             int top, int bottom) {
         textures.register(rl, new DynamicTexture(image));
-        return new MouthStyle(id, rl, w, image.getHeight(), top, bottom, xOffset);
+        return new MouthStyle(id, rl, image.getWidth(), image.getHeight(), top, bottom);
     }
 
-    private static void writeSettings(Path settings, int top, int bottom, float xOffset) throws IOException {
+    private static void writeSettings(Path settings, int top, int bottom) throws IOException {
         JsonObject json = new JsonObject();
         json.addProperty("fixed_top_rows", top);
         json.addProperty("fixed_bottom_rows", bottom);
-        if (xOffset == (int) xOffset) json.addProperty("offset", (int) xOffset);
-        else json.addProperty("offset", xOffset);
         Files.writeString(settings, GSON.toJson(json) + "\n");
     }
 
@@ -211,14 +202,14 @@ public final class MouthRegistry {
                 if (Files.exists(png)) {
                     MouthStyle existing = STYLES.get(name);
                     if (existing != null && existing.topCap() == data.topRows()
-                            && existing.bottomCap() == data.bottomRows() && existing.xOffset() == data.shift()
+                            && existing.bottomCap() == data.bottomRows()
                             && Arrays.equals(Files.readAllBytes(png), data.png())) {
                         return Component.translatable("yappinheads.menu.save.exists", name);
                     }
                     continue;
                 }
                 Files.write(png, data.png());
-                writeSettings(dir.resolve("settings").resolve(name + ".json"), data.topRows(), data.bottomRows(), data.shift());
+                writeSettings(dir.resolve("settings").resolve(name + ".json"), data.topRows(), data.bottomRows());
                 reload();
                 return Component.translatable("yappinheads.menu.save.done", name);
             }

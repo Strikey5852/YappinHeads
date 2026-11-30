@@ -24,7 +24,6 @@ A [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) addon that 
 Each mouth in `textures/` has a matching file in `config/yappinheads/mouths/settings/`, created automatically. Mouths can be up to 8×12 pixels.
 
 - `fixed_top_rows` / `fixed_bottom_rows` - rows that keep their size while the rest of the mouth stretches (e.g. teeth, tongue).
-- `offset` - moves the mouth sideways in half-pixel steps, positive is right.
 
 ## License
 
