@@ -28,5 +28,6 @@
   "yappinheads.menu.save.exists": "You already have this as %s",
   "yappinheads.menu.save.failed": "Couldn't save, check log for details.",
   "yappinheads.menu.no_players": "No other players online",
-  "yappinheads.menu.no_sync": "This server doesn't sync mouths"
+  "yappinheads.menu.not_synced": "Not syncing with this player, showing a random mouth",
+  "yappinheads.menu.no_sync": "This server doesn't have a matching version of Yappin' Heads"
 }

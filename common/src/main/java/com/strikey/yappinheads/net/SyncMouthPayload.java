@@ -13,7 +13,7 @@ import java.util.UUID;
 
 public record SyncMouthPayload(UUID player, Optional<MouthData> data) implements CustomPacketPayload {
     public static final Type<SyncMouthPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(YappinHeads.MOD_ID, "sync_mouth"));
+            new Type<>(ResourceLocation.fromNamespaceAndPath(YappinHeads.MOD_ID, MouthData.VERSION + "/sync_mouth"));
     public static final StreamCodec<FriendlyByteBuf, SyncMouthPayload> CODEC = StreamCodec.composite(
             UUIDUtil.STREAM_CODEC, SyncMouthPayload::player,
             ByteBufCodecs.optional(MouthData.CODEC), SyncMouthPayload::data,

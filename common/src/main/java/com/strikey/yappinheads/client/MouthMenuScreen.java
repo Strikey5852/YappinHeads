@@ -24,6 +24,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.IntConsumer;
 import java.util.function.IntFunction;
@@ -159,8 +160,7 @@ public class MouthMenuScreen extends Screen {
     private void refreshPlayerButtons() {
         if (modeButton == null || saveButton == null) return;
         modeButton.active = selected != null;
-        modeButton.setValue(selected == null ? PlayerMouth.THEIRS
-                : YapConfig.get().playerMouths.getOrDefault(selected, PlayerMouth.THEIRS));
+        modeButton.setValue(selected == null ? PlayerMouth.THEIRS : RemoteMouths.mode(selected));
         saveButton.active = selected != null && RemoteMouths.data(selected) != null;
     }
 
@@ -239,6 +239,8 @@ public class MouthMenuScreen extends Screen {
             drawFooter(gfx, Component.translatable("yappinheads.menu.no_sync"), 0xFFAA55);
         } else if (status != null && Util.getMillis() < statusUntil) {
             drawFooter(gfx, status, 0xAAFFAA);
+        } else if (info != null && RemoteMouths.mode(selected) == PlayerMouth.THEIRS && RemoteMouths.data(selected) == null) {
+            drawFooter(gfx, Component.translatable("yappinheads.menu.not_synced"), 0xFFAA55);
         }
     }
 
@@ -338,7 +340,9 @@ public class MouthMenuScreen extends Screen {
         @Override
         public void setSelected(@Nullable Entry entry) {
             super.setSelected(entry);
-            selected = entry == null ? null : entry.info.getProfile().getId();
+            UUID id = entry == null ? null : entry.info.getProfile().getId();
+            if (!Objects.equals(id, selected)) status = null;
+            selected = id;
             refreshPlayerButtons();
         }
 
@@ -365,8 +369,8 @@ public class MouthMenuScreen extends Screen {
                 int bx = rowLeft + 2, by = top + (rowHeight - box) / 2;
                 PlayerFaceRenderer.draw(gfx, info.getSkin(), bx, by, box);
 
-                PlayerMouth mode = YapConfig.get().playerMouths.getOrDefault(info.getProfile().getId(), PlayerMouth.THEIRS);
-                int rx = rowLeft + rowWidth - 3;
+                PlayerMouth mode = RemoteMouths.mode(info.getProfile().getId());
+                int rx = rowLeft + rowWidth - 7;
                 if (mode != PlayerMouth.THEIRS) {
                     Component tag = Component.translatable("yappinheads.menu.player_mouth." + mode.name().toLowerCase(Locale.ROOT));
                     rx -= font.width(tag);

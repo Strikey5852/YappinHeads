@@ -86,6 +86,10 @@ public final class RemoteMouths {
         return mc.player != null ? mc.player.getUUID() : mc.getGameProfile().getId();
     }
 
+    public static PlayerMouth mode(UUID player) {
+        return YapConfig.get().playerMouths.getOrDefault(player, PlayerMouth.THEIRS);
+    }
+
     public static @Nullable Shown shown(UUID player) {
         YapConfig cfg = YapConfig.get();
         if (player.equals(ownId())) {
@@ -93,7 +97,7 @@ public final class RemoteMouths {
             return style == null ? null : new Shown(style, cfg.mouthOffset, cfg.mouthPosition, cfg.maxStretch);
         }
 
-        PlayerMouth mode = cfg.playerMouths.getOrDefault(player, PlayerMouth.THEIRS);
+        PlayerMouth mode = mode(player);
         if (mode == PlayerMouth.NONE) return null;
         Remote r = REMOTE.get(player);
         MouthStyle style = r != null && mode == PlayerMouth.THEIRS ? r.style : MouthRegistry.resolve(null, player);

@@ -7,6 +7,7 @@ import java.nio.ByteBuffer;
 
 public record MouthData(String name, byte[] png, int topRows, int bottomRows, float offset,
                         float position, int stretch) {
+    public static final String VERSION = "v1";
     public static final int MAX_WIDTH = 8;
     public static final int MAX_HEIGHT = 12;
     public static final int MAX_PNG_BYTES = 8192;
