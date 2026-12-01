@@ -102,8 +102,8 @@ public class MouthMenuScreen extends Screen {
             rebuildWidgets();
         }).bounds(right + bw + GAP, optionsTop, bw, 20).build());
 
-        addRenderableWidget(new IntSlider(left, optionsTop, COL_W, 20, MouthData.MIN_POSITION, MouthData.MAX_POSITION,
-                cfg.mouthPosition, MouthMenuScreen::positionLabel, v -> cfg.mouthPosition = v));
+        addRenderableWidget(new IntSlider(left, optionsTop, COL_W, 20, MouthData.MIN_POSITION * 2, MouthData.MAX_POSITION * 2,
+                Math.round(cfg.mouthPosition * 2), MouthMenuScreen::positionLabel, v -> cfg.mouthPosition = v / 2f));
         int max = Math.round(MouthData.MAX_OFFSET * 2);
         offsetSlider = addRenderableWidget(new IntSlider(left, optionsTop + ROW_H, COL_W, 20, -max, max, Math.round(cfg.mouthOffset * 2),
                 MouthMenuScreen::offsetLabel, v -> cfg.mouthOffset = v / 2f));
@@ -171,18 +171,24 @@ public class MouthMenuScreen extends Screen {
         }
     }
 
+    private static String pixels(int halves) {
+        int abs = Math.abs(halves);
+        return abs % 2 == 0 ? String.valueOf(abs / 2) : String.valueOf(abs / 2f);
+    }
+
     private static Component offsetLabel(int halves) {
-        String px = halves % 2 == 0 ? String.valueOf(Math.abs(halves) / 2) : String.valueOf(Math.abs(halves) / 2f);
+        String px = pixels(halves);
         Component value = halves == 0 ? Component.translatable("yappinheads.menu.mouth_offset.default")
                 : halves < 0 ? Component.translatable("yappinheads.menu.mouth_offset.left", px)
                 : Component.translatable("yappinheads.menu.mouth_offset.right", px);
         return Component.translatable("yappinheads.menu.mouth_offset", value);
     }
 
-    private static Component positionLabel(int v) {
-        Component value = v == 0 ? Component.translatable("yappinheads.menu.mouth_position.default")
-                : v < 0 ? Component.translatable("yappinheads.menu.mouth_position.higher", -v)
-                : Component.translatable("yappinheads.menu.mouth_position.lower", v);
+    private static Component positionLabel(int halves) {
+        String px = pixels(halves);
+        Component value = halves == 0 ? Component.translatable("yappinheads.menu.mouth_position.default")
+                : halves < 0 ? Component.translatable("yappinheads.menu.mouth_position.higher", px)
+                : Component.translatable("yappinheads.menu.mouth_position.lower", px);
         return Component.translatable("yappinheads.menu.mouth_position", value);
     }
 
@@ -221,7 +227,7 @@ public class MouthMenuScreen extends Screen {
             RemoteMouths.Shown shown = RemoteMouths.shown(selected);
             MouthStyle style = shown == null ? null : shown.style();
             int labelY = drawFigure(gfx, info.getSkin(), style,
-                    shown == null ? 0f : shown.offset(), shown == null ? 0 : shown.position(),
+                    shown == null ? 0f : shown.offset(), shown == null ? 0f : shown.position(),
                     shown == null ? 1 : shown.stretch());
             Component mouth = style == null ? Component.translatable("yappinheads.menu.player_mouth.none")
                     : Component.literal(style.id());
@@ -245,7 +251,7 @@ public class MouthMenuScreen extends Screen {
         }
     }
 
-    private int drawFigure(GuiGraphics gfx, PlayerSkin skin, @Nullable MouthStyle style, float offset, int position, int stretch) {
+    private int drawFigure(GuiGraphics gfx, PlayerSkin skin, @Nullable MouthStyle style, float offset, float position, int stretch) {
         int arm = skin.model() == PlayerSkin.Model.SLIM ? 3 : 4;
         int availH = areaBottom - TOP - 8 - 12 - 2 * font.lineHeight;
         int rows = 8 + 12;
@@ -285,7 +291,7 @@ public class MouthMenuScreen extends Screen {
         RenderSystem.disableBlend();
     }
 
-    private static void drawMouth(GuiGraphics gfx, MouthStyle style, int arm, int maxStretch, float offset, int yOffset) {
+    private static void drawMouth(GuiGraphics gfx, MouthStyle style, int arm, int maxStretch, float offset, float yOffset) {
         int h = MouthTracker.previewHeight(maxStretch);
         if (h == 0) return;
 

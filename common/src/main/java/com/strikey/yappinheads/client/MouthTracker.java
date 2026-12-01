@@ -95,7 +95,7 @@ public final class MouthTracker {
 
     public static int previewHeight(int stretch) {
         long packet = System.nanoTime() / PACKET_NANOS;
-        if (packet - previewPacket > 10) previewPacket = packet - 1;
+        if (Math.abs(packet - previewPacket) > 10) previewPacket = packet - 1;
         while (previewPacket < packet) feed(PREVIEW, previewDb(++previewPacket));
         return height(PREVIEW, stretch);
     }

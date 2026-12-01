@@ -6,7 +6,7 @@ import net.minecraft.network.codec.StreamCodec;
 import java.nio.ByteBuffer;
 
 public record MouthData(String name, byte[] png, int topRows, int bottomRows, float offset,
-                        int position, int stretch) {
+                        float position, int stretch) {
     public static final int MAX_WIDTH = 8;
     public static final int MAX_HEIGHT = 12;
     public static final int MAX_PNG_BYTES = 8192;
@@ -25,11 +25,11 @@ public record MouthData(String name, byte[] png, int topRows, int bottomRows, fl
                 buf.writeVarInt(d.topRows);
                 buf.writeVarInt(d.bottomRows);
                 buf.writeFloat(d.offset);
-                buf.writeVarInt(d.position);
+                buf.writeFloat(d.position);
                 buf.writeVarInt(d.stretch);
             },
             buf -> new MouthData(buf.readUtf(MAX_NAME), buf.readByteArray(MAX_PNG_BYTES), buf.readVarInt(),
-                    buf.readVarInt(), buf.readFloat(), buf.readVarInt(), buf.readVarInt()));
+                    buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readVarInt()));
 
     public boolean valid() {
         if (name.isEmpty() || name.length() > MAX_NAME || png.length < 24 || png.length > MAX_PNG_BYTES) return false;
@@ -40,7 +40,7 @@ public record MouthData(String name, byte[] png, int topRows, int bottomRows, fl
         return w >= 1 && w <= MAX_WIDTH && h >= 1 && h <= MAX_HEIGHT
                 && topRows >= 0 && topRows < h && bottomRows >= 0 && bottomRows < h && topRows + bottomRows <= h - 1
                 && Math.abs(offset) <= MAX_OFFSET && offset * 2f == Math.round(offset * 2f)
-                && position >= MIN_POSITION && position <= MAX_POSITION
+                && position >= MIN_POSITION && position <= MAX_POSITION && position * 2f == Math.round(position * 2f)
                 && stretch >= 1 && stretch <= MAX_STRETCH;
     }
 }

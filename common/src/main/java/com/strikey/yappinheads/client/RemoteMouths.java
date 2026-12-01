@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class RemoteMouths {
-    public record Shown(MouthStyle style, float offset, int position, int stretch) {}
+    public record Shown(MouthStyle style, float offset, float position, int stretch) {}
 
     private record Remote(MouthData data, MouthStyle style) {}
 
@@ -99,6 +99,6 @@ public final class RemoteMouths {
         MouthStyle style = r != null && mode == PlayerMouth.THEIRS ? r.style : MouthRegistry.resolve(null, player);
         if (style == null) return null;
         return r != null ? new Shown(style, r.data.offset(), r.data.position(), r.data.stretch())
-                : new Shown(style, 0f, 0, YapConfig.DEFAULT_STRETCH);
+                : new Shown(style, 0f, 0f, YapConfig.DEFAULT_STRETCH);
     }
 }
