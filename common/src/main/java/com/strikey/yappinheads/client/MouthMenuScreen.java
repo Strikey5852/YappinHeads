@@ -33,7 +33,6 @@ public class MouthMenuScreen extends Screen {
     private static final int GAP = 4;
     private static final int ROW_H = 24;
     private static final int TOP = 30;
-    private static final long LOOP_MS = 1200;
     private static final long STATUS_MS = 3000;
     private static final ResourceLocation SCROLLER = ResourceLocation.withDefaultNamespace("widget/scroller");
     private static final ResourceLocation SCROLLER_BACKGROUND = ResourceLocation.withDefaultNamespace("widget/scroller_background");
@@ -287,9 +286,8 @@ public class MouthMenuScreen extends Screen {
     }
 
     private static void drawMouth(GuiGraphics gfx, MouthStyle style, int arm, int maxStretch, float offset, int yOffset) {
-        float t = (Util.getMillis() % LOOP_MS) / (float) LOOP_MS;
-        float level = 0.5f - 0.5f * Mth.cos(t * Mth.TWO_PI);
-        int h = 1 + Math.round(level * (maxStretch - 1));
+        int h = MouthTracker.previewHeight(maxStretch);
+        if (h == 0) return;
 
         gfx.pose().pushPose();
         gfx.pose().translate(arm + 4 + style.x0(offset), 6 + yOffset, 0);

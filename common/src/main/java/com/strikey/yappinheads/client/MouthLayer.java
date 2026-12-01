@@ -15,7 +15,6 @@ public class MouthLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Ab
     private static final int MOUTH_ROW = 6;
     private static final float FACE_Z = -4.52f;
     private static final float PX = 1f / 16f;
-    private static final float SHOW_THRESHOLD = 0.04f;
 
     public MouthLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
         super(parent);
@@ -31,10 +30,9 @@ public class MouthLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Ab
         if (shown == null) return;
         MouthStyle style = shown.style();
 
-        float level = MouthTracker.getLevel(player.getUUID());
-        if (level < SHOW_THRESHOLD) return;
+        int h = MouthTracker.height(player.getUUID(), shown.stretch());
+        if (h == 0) return;
 
-        int h = 1 + Math.round(level * (shown.stretch() - 1));
         float top = -8 + MOUTH_ROW + shown.position();
         float x0 = style.x0(shown.offset());
         float x1 = x0 + style.width();
