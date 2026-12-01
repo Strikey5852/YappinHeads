@@ -30,10 +30,10 @@
   ],
   "depends": {
     "fabricloader": ">=0.20.1",
-    "minecraft": "~1.21.1",
+    "minecraft": "1.21.1",
     "java": ">=21",
     "architectury": ">=13.0.11",
     "fabric-api": "*",
-    "voicechat": "*"
+    "voicechat": ">=1.21.1-2.5.20"
   }
 }
