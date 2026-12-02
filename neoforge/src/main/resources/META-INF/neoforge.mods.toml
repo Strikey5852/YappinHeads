@@ -12,7 +12,7 @@ authors = "Strikey"
 description = '''
 A Simple Voice Chat addon that adds a mouth on your face when you yap.
 '''
-#logoFile = ""
+logoFile = "assets/yappinheads/icon.png"
 
 [[dependencies.yappinheads]]
 modId = "neoforge"
