@@ -283,7 +283,7 @@ public class MouthMenuScreen extends Screen {
 
     private static void drawBody(GuiGraphics gfx, PlayerSkin skin, int arm) {
         ResourceLocation tex = skin.texture();
-        gfx.blit(tex, 0, 8, 0f, 20f, arm, 12, 64, 64);
+        gfx.blit(tex, 0, 8, 44f, 20f, arm, 12, 64, 64);
         gfx.blit(tex, arm, 8, 20f, 20f, 8, 12, 64, 64);
         gfx.blit(tex, arm + 8, 8, 36f, 52f, arm, 12, 64, 64);
         RenderSystem.enableBlend();
